@@ -1,189 +1,158 @@
 # MacPPPC
 
-**[macpppc.com](https://macpppc.com)** — a browser-based builder for macOS
-**Privacy Preferences Policy Control (PPPC)** profiles — and, for macOS 27,
-the **declarative (DDM) App Privacy and Safari Privacy** settings that
-replace part of PPPC — that deploys them straight to **Microsoft Intune**.
-No Jamf, no hand-written XML, no per-admin downloads, no backend.
+**Build. Preview. Deploy.**
 
-MacPPPC is a 100% client-side React app served from GitHub Pages. Profiles
-are generated in your browser. Intune deployment happens directly between
-your browser and Microsoft Graph using your own Entra ID sign-in — nothing
-is proxied through a server we control, because there is no server.
+**MacPPPC** is a free, open-source browser app that builds macOS **Privacy Preferences Policy Control (PPPC)** profiles, and on macOS 27 the declarative **App Privacy** and **Safari Privacy** settings that replace part of PPPC, and deploys them straight to **Microsoft Intune**.
 
-> Open [macpppc.com](https://macpppc.com), sign in with Entra ID, build
-> your profile, and click Deploy.
+**No Jamf. No hand-written XML. No backend.** Pick your apps, toggle the permissions, sign in and deploy, or just download the profile.
 
-📖 **Full write-up of how it works and why it exists:**
-[macpppc — deploy macOS PPPC profiles to Intune](https://rksolutions.nl/posts/macpppc-deploy-macos-pppc-profiles-to-intune/)
+### [🚀 Launch MacPPPC](https://macpppc.com/) · [📖 Read the write-up](https://rksolutions.nl/posts/macpppc-deploy-macos-pppc-profiles-to-intune/) · [🐛 Report an issue](https://github.com/Simsen/MacPPPC/issues)
 
----
+> [!NOTE]
+> **MacPPPC 3 is largely the work of [Roy Klooster](https://linktr.ee/royklo).** Roy rebuilt the original tool as a React app with direct Intune deployment, and added all 24 PPPC services, the Settings Catalog format, the known-apps library and macOS 27 support for App Privacy and Safari Privacy. Read his [write-up on rksolutions.nl](https://rksolutions.nl/posts/macpppc-deploy-macos-pppc-profiles-to-intune/).
 
-## What it does
-
-- **Builds** a TCC payload that grants or denies any of the
-  [24 PPPC services Apple exposes to MDM][apple-pppc] — Accessibility, Full
-  Disk Access (and the granular Desktop/Documents/Downloads/Network/
-  Removable/Admin folder variants), Camera, Microphone, Screen Recording,
-  Input Monitoring, Post Event, Bluetooth, Contacts, Calendars, Reminders,
-  Photos, Media Library, Speech Recognition, Apple Events/Automation (with
-  full receiver-app pairing), File Provider Presence, App Bundles, and App
-  Data — for one or more apps in a single policy.
-- **Auto-fills designated code requirements** for a curated list of known
-  apps. Need something unlisted? Drop in an `Info.plist`, or upload a
-  zipped `.app` bundle and MacPPPC will extract the bundle identifier.
-- **Targets macOS 26 or macOS 27.** On macOS 27 the PPPC services Apple
-  deprecated move to DDM App Privacy, and you can add Safari website
-  privacy defaults — see [macOS 27](#macos-27-pppc--ddm) below.
-- **Enforces Apple's MDM rules** automatically. Camera and Microphone are
-  restricted to *Deny* (Apple ignores everything else for these). Screen
-  Recording and Input Monitoring are restricted to *Deny* or *Allow
-  standard user to enable* — force-Allow is not permitted via profile.
-
-[apple-pppc]: https://developer.apple.com/documentation/devicemanagement/privacypreferencespolicycontrol/services-data.dictionary
-
-### Two deployment formats
-
-| Format | Intune surface | Why pick it |
-|---|---|---|
-| **Templates › Custom** | `macOSCustomConfiguration` — raw `.mobileconfig` plist | The classic format. Works everywhere. Editing requires re-uploading the file. |
-| **Settings Catalog** | `configurationPolicies` — Microsoft's modern JSON format | Editable per-setting in the Intune portal after deployment; settings are reusable across policies. Re-importable via Intune's *Import policy* button. |
-
-Both formats produce **identical macOS behavior** — they deploy the same
-24 services. The choice is purely about how the policy looks and edits in
-the Intune portal.
-
-### macOS 27: PPPC + DDM
-
-Pick **macOS 27** in the *Target macOS* switch to build for macOS 27.
-
-- **App Privacy** (`com.apple.configuration.app.settings` →
-  `Privacy.PermissionDefaults`) replaces the PPPC services Apple deprecated
-  in 27.0: Accessibility, Camera, Microphone, Speech Recognition (now
-  *Dictation*) and Bluetooth. It also adds **Local Network** and
-  **Location**, which have no PPPC equivalent. Each app gets an
-  organization justification that is shown in the consent prompt.
-- **Safari website privacy** (`com.apple.configuration.safari.settings`)
-  suggests camera / microphone access per website. `example.com` matches
-  that site only; `*example.com` also matches its sub-domains.
-- Services that are still PPPC-only (Full Disk Access, Screen Recording,
-  Input Monitoring, …) stay in the PPPC profile, so one app can use both.
-- **Switching the target converts** existing permissions and reports what
-  moved and what was dropped (DDM has no *Deny*; PPPC cannot *Allow*
-  Camera / Microphone). *Undo* restores the previous state.
-
-DDM privacy defaults are **suggestions**: on first launch the user sees
-one consent prompt and can choose *Not Now*. They always deploy as
-Settings Catalog policies — there is no `.mobileconfig` form.
-
-### Bundled or separate
-
-- **Single bundle** — every app in one policy. Easy to deploy, easy to
-  scope.
-- **Separate profiles** — one policy per app. Downloaded as a ZIP if you
-  prefer manual upload, or deployed as N separate Intune policies if you
-  want per-app assignments. On macOS 27 each app also gets its own App
-  Privacy policy; Safari Privacy stays one shared policy.
-
----
+> [!IMPORTANT]
+> **Test in a pilot group first.** PPPC and privacy profiles change what apps may do on your Macs. Deploy to a small test group, check the result on a real Mac, then widen the assignment.
 
 ## How it works
 
-The whole app is one page in two steps.
+**Pick target → Add apps → Set permissions → Preview → Deploy or download**
 
-### Step 1 — Build profiles
+1. **Pick the target**: *macOS 26 and earlier* (PPPC only) or *macOS 27* (PPPC plus DDM App Privacy and Safari Privacy).
+2. **Add apps** from the built-in list of known apps, or drop in an `Info.plist` or a zipped `.app` bundle.
+3. **Set permissions** for each app. The dropdown only offers what Apple allows for that service.
+4. **Choose the output**: one bundle or a profile per app, as *Templates › Custom* or *Settings Catalog*.
+5. **Check the live preview** (XML or JSON) in the right-hand panel.
+6. **Sign in and deploy**: name each policy, pick device or user channel, scope tags and assignments, and click **Deploy**. Or click **Download** and upload it to Intune yourself, with no sign-in at all.
 
-1. **Pick the target** — *macOS 26 and earlier* (PPPC only) or
-   *macOS 27* (PPPC + DDM App Privacy & Safari Privacy).
-2. **Add apps.** Drag-and-drop a `.zip` of an `.app` bundle, drop an
-   `Info.plist` directly, or pick from the built-in known-apps list.
-3. **Toggle permissions** per app. The authorization dropdown
-   (Allow / Allow standard user / Deny) is constrained by Apple's rules
-   per service. On macOS 27, the *App Privacy* section per app and the
-   *Safari website privacy* card appear as well.
-4. **Pick output mode** — *Single bundle* (default) or *Separate
-   profiles*.
-5. **Pick deployment format** — *Templates › Custom* or *Settings
-   Catalog*. This applies to the PPPC profile; DDM policies are always
-   Settings Catalog.
-6. The right rail shows a **live preview** (XML for Custom, JSON for
-   Settings Catalog) with syntax highlighting and optional word-wrap.
-   Multiple profiles appear as collapsible accordions, collapsed by
-   default so the Deploy step is one scroll away.
+## Why MacPPPC?
 
-### Step 2 — Deploy to Intune
+| Feature | What it means |
+| --- | --- |
+| **All 24 PPPC services** | Accessibility, Full Disk Access (and its folder variants), Camera, Microphone, Screen Recording, Input Monitoring, Apple Events with receiver-app pairing, and every other [service Apple exposes to MDM](https://developer.apple.com/documentation/devicemanagement/privacypreferencespolicycontrol/services-data.dictionary). |
+| **Code requirements filled in** | A curated list of known apps comes with designated code requirements. For anything else, drop in an `Info.plist` or a zipped `.app`. |
+| **Apple's rules built in** | Camera and Microphone only allow *Deny*. Screen Recording and Input Monitoring only allow *Deny* or *Allow standard user to enable*. MacPPPC won't let you build a profile macOS will ignore. |
+| **macOS 27 ready** | Builds DDM App Privacy and Safari website privacy, and converts existing permissions when you switch target. |
+| **Deploys to Intune** | Creates and assigns the policies via Microsoft Graph, with scope tags, groups, filters and deep links to the result. |
+| **No backend** | Profiles are generated in your browser, and Graph calls go straight from your browser to Microsoft. No analytics or telemetry. |
 
-1. **Sign in** with Entra ID (top-right button). MSAL handles the
-   redirect; tokens stay in your browser.
-2. **Name each policy** — bundle mode = one row, separate mode = one row
-   per app plus an optional bulk-rename pattern (`{appName}`,
-   `{bundleId}`).
-3. Pick the **deployment channel** (device or user) per policy.
-4. *Optional:* pick **scope tags** (multi-select; defaults to *Default*)
-   if your tenant uses RBAC scoping.
-5. *Optional:* configure **assignment per policy** — leave as *none* to
-   create the policy unassigned, or pick all users, all devices, or
-   groups (include/exclude). Each include group can have its own
-   assignment filter. *Copy to all* mirrors one policy's assignment onto
-   every other.
-6. Click **Deploy.** Each policy is created via Microsoft Graph, and
-   assigned in a follow-up call if you configured an assignment. Results
-   appear in-line with deep links to the Intune portal.
+## Deployment options
 
-### Or just download
+### Two formats
 
-If you don't want to grant the tool any tenant access, the Download
-button gives you the same `.mobileconfig` (or Settings Catalog JSON, or a
-ZIP for separate mode) ready for manual upload to Intune.
+| Format | Intune surface | Why pick it |
+| --- | --- | --- |
+| **Templates › Custom** | `macOSCustomConfiguration`, a raw `.mobileconfig` | The classic format. Works everywhere. Editing means uploading the file again. |
+| **Settings Catalog** | `configurationPolicies`, Microsoft's JSON format | Edit each setting in the Intune portal after deployment. Can be imported again with Intune's *Import policy*. |
 
----
+Both produce **identical behaviour on the Mac**. The choice only affects how the policy looks and edits in Intune.
 
-## Security & privacy
+### One bundle or separate profiles
 
-- **100% client-side.** The Vite-built static bundle runs entirely in
-  your browser. No backend, no proxy, no analytics, no telemetry.
-- **MSAL tokens** live in `localStorage` so they survive the Microsoft
-  redirect round-trip and persist across tabs and reloads. Sign out
-  clears them. They are never sent to any server other than Microsoft.
-- **Graph calls go direct** from your browser to `graph.microsoft.com`.
-- **No client secret.** MacPPPC uses the SPA + PKCE OAuth flow.
+- **Single bundle**: every app in one policy. Easy to deploy and scope.
+- **Separate profiles**: one policy per app, for per-app assignments. Downloads as a ZIP, or deploys as one Intune policy per app. Bulk-rename with `{appName}` and `{bundleId}`.
 
----
+## macOS 27: PPPC + DDM
 
-## Required Entra permissions
+Pick **macOS 27** in the *Target macOS* switch.
 
-The app requests these **delegated** scopes on sign-in:
+- **App Privacy** (`com.apple.configuration.app.settings` → `Privacy.PermissionDefaults`) replaces the PPPC services Apple deprecated in macOS 27: Accessibility, Camera, Microphone, Speech Recognition (now *Dictation*) and Bluetooth. It also adds **Local Network** and **Location**. Each app gets an organization justification shown in the consent prompt.
+- **Safari website privacy** (`com.apple.configuration.safari.settings`) suggests camera and microphone access per website. `example.com` matches that site only; `*example.com` also matches its subdomains.
+- Services that are still PPPC-only (Full Disk Access, Screen Recording, Input Monitoring…) stay in the PPPC profile, so one app can use both.
+- **Switching target converts** existing permissions and tells you what moved and what was dropped (DDM has no *Deny*; PPPC can't *Allow* Camera or Microphone). *Undo* restores the previous state.
 
-| Scope | Why |
-|---|---|
-| `DeviceManagementConfiguration.ReadWrite.All` | Create / update device configuration profiles |
-| `DeviceManagementRBAC.Read.All` | Read the scope tag list |
-| `Group.Read.All` | Search security groups for assignment |
-| `User.Read` | Show your name in the top bar |
+> [!NOTE]
+> DDM privacy defaults are **suggestions**: the user sees one consent prompt on first launch and can choose *Not Now*. They always deploy as Settings Catalog policies; there is no `.mobileconfig` form.
 
-All four require admin consent at first use in your tenant.
+## Requirements
 
----
+- A Microsoft Intune tenant with **macOS devices enrolled**.
+- An admin account with an Intune role that can create device configuration profiles.
+- Consent for the delegated Microsoft Graph permissions below. Not needed if you only download.
+- For macOS 27 App Privacy and Safari Privacy: **supervised** Macs (Automated Device Enrollment), enrolled with user affinity.
+
+## Permissions and privacy
+
+MacPPPC requests these **delegated Microsoft Graph permissions** at sign-in:
+
+| Permission | Why it is needed |
+| --- | --- |
+| `DeviceManagementConfiguration.ReadWrite.All` | Create device configuration profiles and assign them. |
+| `DeviceManagementRBAC.Read.All` | Read the list of scope tags. |
+| `Group.Read.All` | Search groups for assignments. |
+| `User.Read` | Show your name in the top bar. |
+
+All four need admin consent the first time in a tenant.
+
+- **No client secret.** Sign-in uses MSAL.js with authorization code + PKCE.
+- **Tokens** are kept in the browser's `localStorage` so they survive the Microsoft redirect. Signing out clears them. They are only ever sent to Microsoft.
+- **Nothing passes through a server we run**, because there isn't one.
+
+> [!NOTE]
+> Delegated consent doesn't replace Intune RBAC. Every action runs as the signed-in admin and is limited by their Intune role and scope tags.
 
 ## Caveats
 
-- **macOS 27 DDM privacy** (App Privacy, Safari Privacy) requires a
-  **supervised** Mac (Automated Device Enrollment) and applies in **user
-  scope** only, so it reaches Macs enrolled with user affinity — prefer
-  user groups when assigning. App Privacy only works for AppKit apps, and
-  the consent prompt only lists permissions the user hasn't seen before.
-- Some PPPC permissions cannot be force-granted from MDM (Apple
-  limitation): Camera and Microphone honour only *Deny*; Screen Recording
-  and Input Monitoring honour *Deny* or *Allow standard user to enable*.
-  Every other service gets the full dropdown.
-- Generated profiles are **unsigned.** Intune doesn't require signing for
-  custom configuration profiles.
-- The Intune portal's per-policy deep links sometimes don't render
-  assignment filters on first load — refresh once and they appear. Not a
-  MacPPPC bug.
+- **macOS 27 DDM privacy** applies in **user scope** only, so it reaches Macs enrolled with user affinity: prefer user groups when assigning. App Privacy only works for AppKit apps, and the consent prompt only lists permissions the user hasn't seen before.
+- **Some permissions can't be force-granted** by MDM. This is an Apple limitation: Camera and Microphone honour only *Deny*; Screen Recording and Input Monitoring honour *Deny* or *Allow standard user to enable*.
+- **Profiles are unsigned.** Intune doesn't require signing for custom configuration profiles.
+- **Intune deep links** sometimes don't show assignment filters on first load. Refresh once and they appear.
 
----
+## Self-hosting
 
-## License
+You can run MacPPPC with your **own Entra app registration**.
+
+1. **Microsoft Entra admin center → App registrations → New registration.** A public copy must be **multi-tenant**.
+2. Add the platform **Single-page application** with your exact URL as redirect URI, including the trailing slash, plus `http://localhost:5173/` for development.
+3. Add the four delegated permissions above and grant admin consent.
+4. Set `VITE_AZURE_CLIENT_ID` (and optionally `VITE_AZURE_TENANT_ID`) when building.
+
+### Run locally
+
+```bash
+git clone https://github.com/Simsen/MacPPPC.git
+cd MacPPPC
+npm install
+VITE_AZURE_CLIENT_ID=<your-client-id> npx vite   # http://localhost:5173
+npm run build                                    # output in dist/
+```
+
+### GitHub Pages
+
+1. In your fork: **Settings → Pages → Source: GitHub Actions**.
+2. Add the repository **secrets** `AZURE_CLIENT_ID` (and optionally `AZURE_TENANT_ID`). For a custom domain, set the **variable** `BASE_PATH` to `/` and put your domain in `public/CNAME`.
+3. Every push to `main` deploys.
+
+### Updating the known-apps list
+
+`scripts/harvest-known-apps.sh` reads designated code requirements from the apps installed on your Mac and prints entries for `public/library/known-apps.json`. The script header shows how to diff them against the current list.
+
+## Contributing and feedback
+
+MacPPPC is a community project. Reports from real Macs are the most useful: which profile you deployed, what you expected, and what macOS did.
+
+- [Report a bug or request an improvement](https://github.com/Simsen/MacPPPC/issues)
+- Missing an app in the known-apps list? Open an issue with its bundle ID, or a pull request with the entry.
+
+When reporting a problem, include the macOS version, the deployment format and a sanitized error. **Never include tenant IDs, tokens or customer names.**
+
+## Credits
+
+MacPPPC is owned and maintained by [Roy Klooster](https://linktr.ee/royklo) and [Simon Eriksen](https://www.linkedin.com/in/simoneriksendk/).
+
+Simon started the original PPPC builder. **Roy built most of what MacPPPC is today:**
+
+- the rewrite to React + Vite with sign-in and direct deployment to Intune;
+- support for all 24 PPPC services, including Apple Events receiver pairing;
+- the Settings Catalog output format;
+- the known-apps library (87 apps with code requirements) and the harvest script;
+- macOS 27 support with DDM App Privacy and Safari Privacy;
+- the current design.
+
+Thanks also to everyone else who has contributed.
+
+## Disclaimer
 
 Provided as-is. Test in a pilot group before broad deployment.
+
+MacPPPC is an **independent community project**, not an official Microsoft or Apple product, and not affiliated with, endorsed by or supported by Microsoft or Apple. Microsoft, Intune and Entra are trademarks of the Microsoft group of companies. Apple, macOS and Safari are trademarks of Apple Inc.
