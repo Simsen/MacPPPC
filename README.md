@@ -34,7 +34,7 @@
 | **Apple's rules built in** | Camera and Microphone only allow *Deny*. Screen Recording and Input Monitoring only allow *Deny* or *Allow standard user to enable*. MacPPPC won't let you build a profile macOS will ignore. |
 | **macOS 27 ready** | Builds DDM App Privacy and Safari website privacy, and converts existing permissions when you switch target. |
 | **Deploys to Intune** | Creates and assigns the policies via Microsoft Graph, with scope tags, groups, filters and deep links to the result. |
-| **No backend** | Profiles are generated in your browser, and Graph calls go straight from your browser to Microsoft. No analytics or telemetry. |
+| **No backend** | Profiles are generated in your browser, and Graph calls go straight from your browser to Microsoft. Only anonymous page visits are counted. |
 
 ## Deployment options
 
@@ -87,6 +87,7 @@ All four need admin consent the first time in a tenant.
 - **No client secret.** Sign-in uses MSAL.js with authorization code + PKCE.
 - **Tokens** are kept in the browser's `localStorage` so they survive the Microsoft redirect. Signing out clears them. They are only ever sent to Microsoft.
 - **Nothing passes through a server we run**, because there isn't one.
+- **Page visits** on macpppc.com are counted with [Cloudflare Web Analytics](https://www.cloudflare.com/web-analytics/): no cookies, no stored IP addresses, and nothing about your apps, profiles or tenant. The snippet is only added when GitHub Actions builds `Simsen/MacPPPC`, so forks and local builds don't report to it.
 
 > [!NOTE]
 > Delegated consent doesn't replace Intune RBAC. Every action runs as the signed-in admin and is limited by their Intune role and scope tags.
