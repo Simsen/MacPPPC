@@ -326,8 +326,10 @@ export default function App() {
 
               <footer className="text-center text-xs text-muted-foreground py-8 mt-2 leading-relaxed">
                 <p>
-                  This tool processes all data locally in your browser. No
-                  information is sent to any server.
+                  Profiles are built locally in your browser. They only leave
+                  it when you deploy, and then go straight to Microsoft. Page
+                  visits are counted with Cloudflare Web Analytics, without
+                  cookies.
                 </p>
                 <p className="mt-1">
                   Generated profiles are <strong>unsigned</strong> and ready
