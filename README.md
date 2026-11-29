@@ -8,6 +8,9 @@
 
 ### [🚀 Launch MacPPPC](https://macpppc.com/) · [📖 Read the write-up](https://rksolutions.nl/posts/macpppc-deploy-macos-pppc-profiles-to-intune/) · [🐛 Report an issue](https://github.com/Simsen/MacPPPC/issues)
 
+> [!NOTE]
+> **MacPPPC 3 is largely the work of [Roy Klooster](https://linktr.ee/royklo).** Roy rebuilt the original tool as a React app with direct Intune deployment, and added all 24 PPPC services, the Settings Catalog format, the known-apps library and macOS 27 support for App Privacy and Safari Privacy. Read his [write-up on rksolutions.nl](https://rksolutions.nl/posts/macpppc-deploy-macos-pppc-profiles-to-intune/).
+
 > [!IMPORTANT]
 > **Test in a pilot group first.** PPPC and privacy profiles change what apps may do on your Macs. Deploy to a small test group, check the result on a real Mac, then widen the assignment.
 
@@ -135,7 +138,18 @@ When reporting a problem, include the macOS version, the deployment format and a
 
 ## Credits
 
-MacPPPC is owned and maintained by [Roy Klooster](https://linktr.ee/royklo) and [Simon Eriksen](https://www.linkedin.com/in/simoneriksendk/). Thanks to everyone who has contributed.
+MacPPPC is owned and maintained by [Roy Klooster](https://linktr.ee/royklo) and [Simon Eriksen](https://www.linkedin.com/in/simoneriksendk/).
+
+Simon started the original PPPC builder. **Roy built most of what MacPPPC is today:**
+
+- the rewrite to React + Vite with sign-in and direct deployment to Intune;
+- support for all 24 PPPC services, including Apple Events receiver pairing;
+- the Settings Catalog output format;
+- the known-apps library (87 apps with code requirements) and the harvest script;
+- macOS 27 support with DDM App Privacy and Safari Privacy;
+- the current design.
+
+Thanks also to everyone else who has contributed.
 
 ## Disclaimer
 
