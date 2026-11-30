@@ -85,7 +85,7 @@ MacPPPC requests these **delegated Microsoft Graph permissions** at sign-in:
 All four need admin consent the first time in a tenant.
 
 - **No client secret.** Sign-in uses MSAL.js with authorization code + PKCE.
-- **Tokens** are kept in the browser's `localStorage` so they survive the Microsoft redirect. Signing out clears them. They are only ever sent to Microsoft.
+- **Tokens** are kept in the browser tab's `sessionStorage`: they survive the Microsoft redirect, but are gone when you close the tab or sign out. They are only ever sent to Microsoft.
 - **Nothing passes through a server we run**, because there isn't one.
 - **Page visits** on macpppc.com are counted with [Cloudflare Web Analytics](https://www.cloudflare.com/web-analytics/): no cookies, no stored IP addresses, and nothing about your apps, profiles or tenant. The snippet is only added when GitHub Actions builds `Simsen/MacPPPC`, so forks and local builds don't report to it.
 

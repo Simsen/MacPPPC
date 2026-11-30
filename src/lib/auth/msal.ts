@@ -94,10 +94,9 @@ function buildConfig(clientId: string, tenantId: string): Configuration {
       postLogoutRedirectUri: redirect,
     },
     cache: {
-      // localStorage persists tokens across the Microsoft redirect round-trip
-      // and across tabs/reloads. Tokens are short-lived (1h access; refresh
-      // tokens auto-rotate) and are cleared by Sign out.
-      cacheLocation: 'localStorage',
+      // sessionStorage survives the Microsoft redirect round-trip in the same
+      // tab, but tokens are never shared across tabs or kept after closing it.
+      cacheLocation: 'sessionStorage',
     },
   };
 }
